@@ -94,11 +94,12 @@ body {
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
 <style>
-body{background:#17140d}
-#status{background:linear-gradient(transparent 55%,#17140de6),#17140d url(../bilder/titel.webp) 60% 30%/cover}
+@font-face{font-family:Cinzel;src:url(../bilder/Cinzel.ttf);font-weight:400 900}
+body{background:#170d07}
+#status{background:linear-gradient(transparent 50%,#170d07f2),#170d07 url(../bilder/titel.webp) 70% 35%/cover}
 #status-splash{display:none}
-#status::after{content:"Die Schlacht wird vorbereitet";position:absolute;bottom:calc(10% + 26px);font:700 26px/1 "Avenir Next Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif;color:#fff6e2}
-#status-progress{width:min(420px,70%);height:8px;accent-color:#c23a27}
+#status::after{content:"Das Heer sammelt sich";position:absolute;bottom:calc(10% + 28px);font:700 28px/1 Cinzel,"Times New Roman",serif;color:#edc777;text-shadow:0 2px 6px #000}
+#status-progress{width:min(420px,70%);height:10px;accent-color:#a01c13}
 </style>
 	</head>
 	<body>
@@ -118,7 +119,7 @@ body{background:#17140d}
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":62347816,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":74880092,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
