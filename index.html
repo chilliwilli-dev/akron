@@ -58,9 +58,15 @@ footer div{max-width:1240px;margin:auto;padding:28px 32px;display:flex;flex-wrap
 <p class="klein" style="margin:0">AKRON braucht Tastatur und Maus. Öffne die Seite am Computer.</p>
 <header class="titel"><div>
   <h1>AKRON</h1>
-  <p>Stell deine 300 Hopliten auf, wähle den Plan und kämpfe selbst in der ersten Reihe.<br><br><a class="knopf" href="schlacht/?schlacht=1">Erste Schlacht spielen</a></p>
+  <p>Reite mit 300 Mann durch Lakonien, nimm Dörfer und Festungen ein und bau deine Basis aus.<br><br><a class="knopf" href="schlacht/?welt">Die offene Welt betreten</a></p>
 </div></header>
 <main>
+<section>
+  <h2>Die offene Welt</h2>
+  <p>Sechs mal sechs Kilometer mit Weizenfeldern, Wäldern, Bergen und 30 feindlichen Orten, vom Gehöft bis zur ummauerten Königsstadt. Reite hin oder reise über die Karte. Was du eroberst, gehört dir und schickt Vorräte und Männer. Dein Spielstand bleibt in diesem Browser.</p>
+  <div class="paar"><img src="bilder/welt.webp" alt="Dreihundert Reiter vor der eigenen Basis im Weizenfeld" width="1200" height="675"><img src="bilder/weltkarte.webp" alt="Gezeichnete Karte von Lakonien mit Städten, Fluss und Bergen" width="1200" height="675"></div>
+  <p><a class="knopf" href="schlacht/?welt">Losreiten</a></p>
+</section>
 <section>
   <h2>Die Schlachten</h2>
   <p>Neun Schlachten an sechs Orten. Auf der Pergamentkarte liegen vier fertige Pläne bereit, oder du stellst jede Schar selbst auf. Danach stehst du mitten unter ihnen. Bäume, Felsen und Mauern halten Pfeile ab, und im Weizen sieht dich keiner, solange du geduckt bleibst.</p>
@@ -86,16 +92,16 @@ footer div{max-width:1240px;margin:auto;padding:28px 32px;display:flex;flex-wrap
   <div><h2>Der Feldzug</h2><p>Bau dein Dorf aus, schließe Bündnisse und erobere 20 Orte vom Sandpass bis zum Kronenreich. Du kämpfst aus der Sicht deines Kriegers und führst einen Trupp von 24 Mann. Dein Spielstand bleibt in diesem Browser.</p><a class="knopf" href="sandpass/">Feldzug öffnen</a></div>
 </section>
 <section>
-  <h2>Steuerung in Schlacht und Zweikampf</h2>
+  <h2>Steuerung</h2>
   <dl class="tasten">
     <div><dt>W A S D</dt><dd>Bewegen</dd></div><div><dt>Umschalt</dt><dd>Laufen</dd></div><div><dt>C</dt><dd>Schleichen</dd></div>
     <div><dt>Leertaste</dt><dd>Ausweichen</dd></div><div><dt>Linke Maustaste</dt><dd>Angreifen</dd></div><div><dt>Rechte Maustaste</dt><dd>Schild heben</dd></div>
     <div><dt>G</dt><dd>Speer werfen</dd></div><div><dt>X</dt><dd>Waffe wechseln</dd></div><div><dt>E</dt><dd>Schildstoß</dd></div>
-    <div><dt>F</dt><dd>Tritt</dd></div><div><dt>Tab</dt><dd>Gegner festhalten</dd></div><div><dt>1 bis 4</dt><dd>Angriff, Halten, Folgen, Zurück</dd></div><div><dt>H</dt><dd>Alle Tasten zeigen</dd></div>
+    <div><dt>F</dt><dd>Tritt</dd></div><div><dt>Tab</dt><dd>Gegner festhalten</dd></div><div><dt>1 bis 4</dt><dd>Angriff, Halten, Folgen, Zurück</dd></div><div><dt>B</dt><dd>Auf- und absteigen</dd></div><div><dt>M</dt><dd>Karte</dd></div><div><dt>H</dt><dd>Alle Tasten zeigen</dd></div>
   </dl>
 </section>
 </main>
-<footer><div><span>Läuft in aktuellen Desktop-Browsern. Die Schlachten laden beim ersten Mal rund 85 MB.</span><a href="lizenzen.html">Quellen und Lizenzen</a></div></footer>
+<footer><div><span>Läuft in aktuellen Desktop-Browsern. Beim ersten Mal lädt das Spiel rund 130 MB, die offene Welt weitere 60 MB.</span><a href="lizenzen.html">Quellen und Lizenzen</a></div></footer>
 <script>
 try{document.querySelectorAll('[data-sieg]').forEach(function(e){if(localStorage.getItem('akron-sieg-'+e.dataset.sieg))e.classList.add('gewonnen')})}catch(e){}
 </script>
