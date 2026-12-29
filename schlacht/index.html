@@ -93,6 +93,35 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
+<script>
+(() => {
+	let vorbei = false;
+	const rette = (warum) => {
+		if (vorbei) return;
+		vorbei = true;
+		console.error('Rettung', warum);
+		const en = !/^de/.test(navigator.language);
+		const weiter = () => { try { sessionStorage.setItem('akron-rettung', Date.now()); } catch (e) {} location.href = location.pathname + (/^\?(schlacht|zweikampf|--)/.test(location.search) ? location.search : '?welt'); };
+		const d = document.createElement('div');
+		d.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(18,9,4,.9);color:#f6e7c8;font:22px Georgia,serif;text-align:center;padding:24px';
+		d.innerHTML = '<div>' + (en ? 'The browser ran out of graphics memory. Your campaign is saved.' : 'Dem Browser ging der Grafikspeicher aus. Dein Feldzug ist gesichert.') + '</div>';
+		const k = document.createElement('button');
+		k.textContent = en ? 'Continue' : 'Weiterspielen';
+		k.style.cssText = 'font:inherit;padding:10px 26px;background:#7a1a14;color:#f6e7c8;border:1px solid #c9973f;cursor:pointer';
+		k.onclick = weiter;
+		d.appendChild(k);
+		document.body.appendChild(d);
+		if (document.exitPointerLock) document.exitPointerLock();
+		let vor = 0;
+		try { vor = +sessionStorage.getItem('akron-rettung') || 0; } catch (e) {}
+		if (Date.now() - vor > 60000) setTimeout(weiter, 2500);
+	};
+	document.addEventListener('webglcontextlost', (e) => { e.preventDefault(); e.stopImmediatePropagation(); rette('WebGL'); }, true);
+	const pruefe = (e) => { if (e instanceof WebAssembly.RuntimeError || /out of memory/i.test(String(e))) rette(e); };
+	window.addEventListener('error', (e) => pruefe(e.error));
+	window.addEventListener('unhandledrejection', (e) => pruefe(e.reason));
+})();
+</script>
 <style>
 @font-face{font-family:Cinzel;src:url(../bilder/Cinzel.ttf);font-weight:400 900}
 body{background:#170d07}
@@ -119,7 +148,7 @@ body{background:#170d07}
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"leute.pck":25027860,"index.pck":94811928,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"leute.pck":26561240,"index.pck":93607936,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
