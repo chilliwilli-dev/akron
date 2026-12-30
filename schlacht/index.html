@@ -1,6 +1,70 @@
 <!DOCTYPE html>
 <html lang="de">
-	<head>
+	<head><script>
+// Fragen an die Grafikkarte, deren Antwort feststeht. Der Browser hält das Spiel bei jeder an, bis alle Befehle davor abgearbeitet sind:
+// In der großen Schlacht waren das 3,5 Millisekunden in jedem Bild und mehr als eine Sekunde bei jedem neuen Schwung Shader.
+(() => {
+	const P = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype;
+	if (!P) return;
+	const FRAMEBUFFER = 0x8D40, ZEICHNEN = 0x8CA9, LESEN = 0x8CA8, GANZ = 0x8CD5, SCHERE = 0x0C11, GEBUNDEN = 0x8CA6;
+	const stand = new WeakMap();      // je Kontext: gebundene Puffer, Schere, geprüfte Puffer
+	const von = (gl) => {
+		let s = stand.get(gl);
+		if (!s) {
+			s = { zeichnen: null, lesen: null, schere: alt.isEnabled.call(gl, SCHERE), gut: new WeakSet() };
+			s.zeichnen = alt.getParameter.call(gl, GEBUNDEN);
+			s.lesen = alt.getParameter.call(gl, 0x8CAA);
+			stand.set(gl, s);
+		}
+		return s;
+	};
+	const alt = {};
+	const neu = (name, f) => { alt[name] = P[name]; P[name] = f; };
+	alt.isEnabled = P.isEnabled;
+	neu('bindFramebuffer', function (ziel, puffer) {
+		const s = von(this);
+		if (ziel !== LESEN) s.zeichnen = puffer || null;
+		if (ziel !== ZEICHNEN) s.lesen = puffer || null;
+		alt.bindFramebuffer.call(this, ziel, puffer);
+	});
+	neu('deleteFramebuffer', function (puffer) {
+		const s = von(this);
+		if (puffer && s.zeichnen === puffer) s.zeichnen = null;
+		if (puffer && s.lesen === puffer) s.lesen = null;
+		alt.deleteFramebuffer.call(this, puffer);
+	});
+	// Godot fragt in jedem Bild mit Wasser oder Sonnenstrahlen, ob der Zwischenpuffer vollständig ist. Er ändert sich nur, wenn ihm etwas neu angehängt wird
+	for (const name of ['framebufferTexture2D', 'framebufferTextureLayer', 'framebufferRenderbuffer']) {
+		neu(name, function (ziel, ...rest) {
+			const s = von(this);
+			const p = ziel === LESEN ? s.lesen : s.zeichnen;
+			if (p) s.gut.delete(p);
+			alt[name].call(this, ziel, ...rest);
+		});
+	}
+	neu('checkFramebufferStatus', function (ziel) {
+		const s = von(this);
+		const p = ziel === LESEN ? s.lesen : s.zeichnen;
+		if (p && s.gut.has(p)) return GANZ;
+		const r = alt.checkFramebufferStatus.call(this, ziel);
+		if (p && r === GANZ) s.gut.add(p);
+		return r;
+	});
+	// Beim Ausgeben jedes Bildes merkt sich die Laufzeit den gebundenen Puffer und die Schere
+	neu('enable', function (was) { if (was === SCHERE) von(this).schere = true; alt.enable.call(this, was); });
+	neu('disable', function (was) { if (was === SCHERE) von(this).schere = false; alt.disable.call(this, was); });
+	neu('getParameter', function (was) {
+		if (was === GEBUNDEN) return von(this).zeichnen;
+		if (was === SCHERE) return von(this).schere;
+		return alt.getParameter.call(this, was);
+	});
+	// Ob ein Shader übersetzt ist, zeigt sich beim Binden des Programms. Ohne die Zwischenfrage übersetzt der Browser beide Hälften nebeneinander.
+	// Ist ein Shader wirklich fehlerhaft, scheitert das Binden und meldet es
+	neu('getShaderParameter', function (shader, was) {
+		return was === 0x8B81 ? true : alt.getShaderParameter.call(this, shader, was);
+	});
+})();
+</script>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>AKRON · Schlacht</title>
@@ -148,7 +212,7 @@ body{background:#170d07}
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"leute.pck":26569384,"index.pck":93945884,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"leute.pck":26569384,"index.pck":93954444,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
