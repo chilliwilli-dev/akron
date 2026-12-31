@@ -63,6 +63,42 @@
 	neu('getShaderParameter', function (shader, was) {
 		return was === 0x8B81 ? true : alt.getShaderParameter.call(this, shader, was);
 	});
+	// Godot übersetzt zu jedem Stoff vier Grundfassungen „mit allem“, darunter eingebackenes Licht, das es hier nicht gibt. Gezeichnet wird immer
+	// nur mit den genauen Fassungen danach: Vier von fünf Übersetzungen waren umsonst. Die Grundfassungen bekommen darum ein leeres Programm.
+	// Sollte doch einmal eine gebraucht werden, merkt sich der Browser das und übersetzt ab dem nächsten Start wieder alles
+	let voll = false;
+	try { voll = localStorage.getItem('akron_alle_shader') === '1'; } catch (e) { /* gesperrter Speicher */ }
+	if (voll) return;
+	const leer = new WeakSet(), benutzt = new WeakSet();
+	const LEER = ['#version 300 es\nvoid main(){gl_Position=vec4(0.0);}', '#version 300 es\nprecision mediump float;out vec4 f;void main(){f=vec4(0.0);}'];
+	const umsonst = (q) => q.includes('DISABLE_LIGHTMAP') && !/^\s*#define DISABLE_LIGHTMAP\b/m.test(q) && !/^\s*#define USE_LIGHTMAP\b/m.test(q);
+	const zahl = window.akronShader = { leer: 0, echt: 0, falsch: 0 };
+	neu('shaderSource', function (shader, q) {
+		if (umsonst(q)) {
+			leer.add(shader);
+			zahl.leer++;
+			q = LEER[alt.getShaderParameter.call(this, shader, 0x8B4F) === 0x8B31 ? 0 : 1];
+		} else zahl.echt++;
+		alt.shaderSource.call(this, shader, q);
+	});
+	neu('attachShader', function (programm, shader) {
+		if (leer.has(shader)) benutzt.add(programm);
+		alt.attachShader.call(this, programm, shader);
+	});
+	let dran = false;
+	neu('useProgram', function (programm) {
+		dran = programm !== null && benutzt.has(programm);
+		alt.useProgram.call(this, programm);
+	});
+	for (const name of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) {
+		neu(name, function (...a) {
+			if (dran && zahl.falsch++ === 0) {
+				console.warn('AKRON: Grundfassung eines Shaders wird doch gebraucht');
+				try { localStorage.setItem('akron_alle_shader', '1'); } catch (e) { /* gesperrter Speicher */ }
+			}
+			alt[name].apply(this, a);
+		});
+	}
 })();
 </script>
 		<meta charset="utf-8">
@@ -212,7 +248,7 @@ body{background:#170d07}
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"leute.pck":26569384,"index.pck":93954444,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"leute.pck":26569384,"index.pck":94083920,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
